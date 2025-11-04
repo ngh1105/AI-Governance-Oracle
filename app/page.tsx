@@ -220,17 +220,17 @@ export default function Home() {
         return
       }
 
-      
+
 
       // Call write with exactly the args the contract expects
       let txHash: `0x${string}` | null = null
-      txHash = await writeContract(
-        signer as Address,
-        'submit_proposal',
+        txHash = await writeContract(
+          signer as Address,
+          'submit_proposal',
         [data.title, data.description],
-        0n,
-        ethereum
-      )
+            0n,
+            ethereum
+          )
       if (!txHash) throw new Error('Failed to get transaction hash from write')
 
       // Skip explicit ACCEPTED/FINALIZED wait; proceed optimistically
@@ -332,13 +332,13 @@ export default function Home() {
           <div className="flex justify-between items-center mb-4">
             <div className="flex items-center gap-4">
               <Image src="/logo.png" alt="AI Governance Oracle" width={56} height={56} priority className="rounded object-contain self-center" />
-              <div>
+            <div>
                 <h1 className="text-4xl font-bold text-gray-900 dark:text-white leading-tight mb-1">
                   AI Governance Oracle
-                </h1>
+              </h1>
                 <p className="text-muted">
-                  Decentralized AI-powered proposal evaluation on GenLayer
-                </p>
+                Decentralized AI-powered proposal evaluation on GenLayer
+              </p>
               </div>
             </div>
             <ConnectButton />
@@ -454,12 +454,12 @@ export default function Home() {
                       <option value="newest">Newest</option>
                       <option value="oldest">Oldest</option>
                     </select>
-                    <button
-                      onClick={loadProposals}
+                  <button
+                    onClick={loadProposals}
                       className="px-3 py-1 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm"
-                    >
-                      Refresh
-                    </button>
+                  >
+                    Refresh
+                  </button>
                   </div>
                 </div>
                 <div className="space-y-4">

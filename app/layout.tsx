@@ -28,7 +28,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={outfit.className}>
         <ThemeWrapper>
-          <ClientProviders>{children}</ClientProviders>
+        <ClientProviders>{children}</ClientProviders>
         </ThemeWrapper>
       </body>
     </html>
