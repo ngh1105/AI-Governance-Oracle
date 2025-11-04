@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #ffffff;
+  --fg: #111111;
+  --fg-muted: #475569; /* slate-600 */
+  --accent: #6366f1; /* indigo-500 */
+  --card-bg: #f9f9f9;
+  --card-border: #e2e8f0; /* slate-200 */
+}
+
+[data-theme='dark'] {
+  --bg: #0d0d0d;
+  --fg: #f5f5f5;
+  --fg-muted: #94a3b8; /* slate-400 */
+  --accent: #8b5cf6; /* violet-500 */
+  --card-bg: #0b1220;
+  --card-border: #1f2937; /* gray-800 */
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.card {
+  background-color: var(--card-bg);
+  border-radius: 12px;
+  padding: 16px;
+  transition: background-color 0.3s ease;
+}
+
+/* Utilities for palette */
+.text-muted { color: var(--fg-muted); }
+.bg-card { background-color: var(--card-bg); }
+.border-card { border-color: var(--card-border); }
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
