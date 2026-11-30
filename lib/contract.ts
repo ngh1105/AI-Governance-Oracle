@@ -24,27 +24,95 @@ export async function writeContract(
   functionName: string,
   args: CalldataEncodable[] = [],
   value: bigint = 0n,
-  provider?: any
+  provider?: any,
+  options?: {
+    maxRetries?: number
+    retryDelay?: number
+  }
 ): Promise<`0x${string}`> {
   const signer = typeof account === 'string' ? (account as Address) : (account?.address as Address | undefined)
+  
+  if (!signer) {
+    throw new Error('No account/signer provided')
+  }
+  
+  if (!provider) {
+    throw new Error('No provider provided. Please connect your wallet.')
+  }
+  
+  // Attach signer (will reuse client if provider/address unchanged)
   attachSigner(provider, signer as any)
   const client = getClient()
   const address = getContractAddress()
-  const tx = await client.writeContract({ address, functionName, args, value })
-  return tx
+  
+  const maxRetries = options?.maxRetries ?? 3
+  const retryDelay = options?.retryDelay ?? 1000
+  
+  let lastError: any
+  
+  // Retry logic with exponential backoff
+  for (let attempt = 0; attempt < maxRetries; attempt++) {
+    try {
+      console.log(`[writeContract] Attempt ${attempt + 1}/${maxRetries}: ${functionName}`, {
+        functionName,
+        args: args.map((a, i) => i === 1 ? `${String(a).substring(0, 50)}...` : a), // Truncate long args
+        signer,
+      })
+      
+      const tx = await client.writeContract({ address, functionName, args, value })
+      
+      console.log(`[writeContract] Transaction submitted: ${tx}`)
+      return tx
+    } catch (error: any) {
+      lastError = error
+      console.warn(`[writeContract] Attempt ${attempt + 1} failed:`, error?.message || error)
+      
+      // Don't retry on certain errors (validation errors, etc.)
+      if (error?.message?.includes('validation') || 
+          error?.message?.includes('invalid') ||
+          error?.message?.includes('already exists')) {
+        throw error
+      }
+      
+      // Wait before retry (exponential backoff)
+      if (attempt < maxRetries - 1) {
+        const delay = retryDelay * Math.pow(2, attempt)
+        await new Promise(resolve => setTimeout(resolve, delay))
+      }
+    }
+  }
+  
+  throw lastError || new Error('Transaction submission failed after retries')
 }
 
 export async function waitForTransactionReceipt(
   hash: `0x${string}`,
-  status: 'FINALIZED' | 'ACCEPTED' = 'FINALIZED',
-  provider?: any
+  status: 'FINALIZED' | 'ACCEPTED' = 'ACCEPTED',
+  options?: {
+    timeout?: number
+    retries?: number
+    interval?: number
+  }
 ) {
   const client = getClient()
   const { TransactionStatus } = await import('genlayer-js/types')
-  return client.waitForTransactionReceipt({
-    hash: hash as any,
-    status: status === 'FINALIZED' ? TransactionStatus.FINALIZED : TransactionStatus.ACCEPTED,
-  })
+  
+  const timeout = options?.timeout ?? 60000 // 60 seconds default
+  const retries = options?.retries ?? 20
+  const interval = options?.interval ?? 3000 // 3 seconds
+  
+  try {
+    return await client.waitForTransactionReceipt({
+      hash: hash as any,
+      status: status === 'FINALIZED' ? TransactionStatus.FINALIZED : TransactionStatus.ACCEPTED,
+      retries,
+      interval,
+    })
+  } catch (error: any) {
+    // If transaction was submitted but not yet accepted, log warning but don't fail
+    console.warn(`Transaction ${hash} submitted but not yet ${status} within timeout. It may still be processing.`)
+    throw error
+  }
 }
 
 

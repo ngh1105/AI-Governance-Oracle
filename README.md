@@ -1,4 +1,4 @@
-#AI Governance Oracle
+AI Governance Oracle
 ========================================
 
 Introduction

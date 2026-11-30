@@ -235,8 +235,8 @@ export default function Home() {
 
       // Skip explicit ACCEPTED/FINALIZED wait; proceed optimistically
 
-      // Small delay to ensure state sync
-      await new Promise(resolve => setTimeout(resolve, 1000))
+      // Small delay to ensure state sync (reduced from 1000ms to 300ms for better UX)
+      await new Promise(resolve => setTimeout(resolve, 300))
 
       // Load the new proposal immediately
       try {
