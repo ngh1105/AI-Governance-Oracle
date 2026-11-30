@@ -24,10 +24,7 @@ const nextConfig = {
   },
   // Experimental flags
   experimental: {
-    // Disable Next DevTools to avoid manifest mismatches seen on some Windows setups
-    nextDevtools: { enabled: false },
-    // Remove optimizePackageImports for stability; can be re-enabled later
-    // optimizePackageImports: ['@rainbow-me/rainbowkit', 'wagmi', 'genlayer-js'],
+    // Remove optimize flags for stability
   },
 };
 
